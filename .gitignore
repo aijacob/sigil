@@ -4,3 +4,4 @@ bench-results/
 .DS_Store
 *.key.pem
 brag-output/
+*.tgz
