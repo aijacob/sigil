@@ -1,0 +1,24 @@
+{
+  "name": "test-gaps",
+  "description": "Find important untested code paths and add focused tests.",
+  "params": {
+    "area": {
+      "description": "Folder to focus on (optional)",
+      "default": ""
+    }
+  },
+  "brief": "Fill test gaps {{area}}",
+  "tasks": [
+    {
+      "title": "Add tests for untested code paths {{area}}",
+      "description": "Find the most important untested behaviour {{area}} (error handling, edge cases, branches with business logic). Add focused tests that would catch real regressions. Do not change application code unless a test reveals a bug; report any bug found.",
+      "type": "test",
+      "complexity": "medium",
+      "acceptance": [
+        "New tests cover behaviour that was previously untested",
+        "Tests assert outcomes, not implementation details",
+        "All tests pass"
+      ]
+    }
+  ]
+}

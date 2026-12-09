@@ -1,0 +1,15 @@
+{
+  "name": "sigil",
+  "description": "sigil: agent teams for Claude Code that prove their work.",
+  "owner": {
+    "name": "Athul Iyju Jacob",
+    "url": "https://www.athuliyjujacob.com"
+  },
+  "plugins": [
+    {
+      "name": "sigil",
+      "source": "./plugin",
+      "description": "Agent teams for Claude Code that prove their work."
+    }
+  ]
+}

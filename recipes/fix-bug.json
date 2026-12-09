@@ -1,0 +1,25 @@
+{
+  "name": "fix-bug",
+  "description": "Reproduce a bug with a failing test, then fix it.",
+  "params": {
+    "bug": {
+      "description": "The bug, in plain words or pasted error output",
+      "required": true
+    }
+  },
+  "brief": "Fix: {{bug}}",
+  "tasks": [
+    {
+      "title": "Reproduce and fix: {{bug}}",
+      "description": "First write a test that reproduces the bug and confirm it fails for the right reason. Then fix the root cause (not the symptom) and confirm the test passes along with the rest of the suite.",
+      "type": "fix",
+      "complexity": "medium",
+      "specFirst": true,
+      "acceptance": [
+        "A regression test fails before the fix and passes after it",
+        "The fix addresses the root cause",
+        "All existing tests pass"
+      ]
+    }
+  ]
+}

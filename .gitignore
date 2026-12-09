@@ -1,0 +1,5 @@
+node_modules/
+bench-results/
+*.log
+.DS_Store
+*.key.pem

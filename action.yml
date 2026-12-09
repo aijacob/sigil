@@ -1,0 +1,44 @@
+name: sigil
+description: Run sigil agent teams in GitHub Actions. Fix failing CI, work labelled issues or run recipes, with receipts and a pull request.
+author: Athul Iyju Jacob
+branding:
+  icon: check-circle
+  color: purple
+inputs:
+  command:
+    description: "sigil arguments, for example: fix --last-ci --yes --pr  or  recipe run test-gaps --yes"
+    required: true
+  anthropic-api-key:
+    description: Anthropic API key for Claude Code (pass a secret)
+    required: true
+  version:
+    description: sigil version to install
+    required: false
+    default: "1.0.0"
+  node-version:
+    description: Node.js version
+    required: false
+    default: "22"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+    - name: Install Claude Code and sigil
+      shell: bash
+      env:
+        SIGIL_VERSION: ${{ inputs.version }}
+      run: npm install -g @anthropic-ai/claude-code "sigil@${SIGIL_VERSION}"
+    - name: Run sigil
+      shell: bash
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        GH_TOKEN: ${{ github.token }}
+        SIGIL_ARGS: ${{ inputs.command }}
+      run: |
+        git config user.name "sigil"
+        git config user.email "sigil@users.noreply.github.com"
+        # Split arguments without evaluating them, so the input can never run shell code.
+        read -r -a ARGS <<< "$SIGIL_ARGS"
+        sigil "${ARGS[@]}"

@@ -1,0 +1,1 @@
+{ "brief": "Rename getUserName to getDisplayName everywhere in the code base. Keep getUserName exported as a deprecated alias of getDisplayName so existing callers keep working.", "verify": "node --test" }

@@ -1,0 +1,28 @@
+// Public API for using sigil from code. The CLI (bin/sigil.js) is built on these.
+export { VERSION } from './version.js';
+export { planRun, executeRun, approve } from './run/engine.js';
+export { mergeRun, rollbackRun, prRun, explainRun, forkRun, compareRuns, replay, cleanRun } from './run/operations.js';
+export { sendControl, setKillSwitch, killSwitchOn } from './run/control.js';
+export { loadRun, listRuns, readEvents } from './core/state.js';
+export { loadConfig, saveConfig, DEFAULT_CONFIG } from './core/config.js';
+export { loadPolicy, DEFAULT_POLICY, checkPath, checkCommand } from './security/policy.js';
+export { planInstall, applyInstall, uninstall } from './core/install.js';
+export { scanRepo } from './core/profile.js';
+export { doctor } from './core/doctor.js';
+export { ghostRun } from './plan/ghost.js';
+export { estimatePlan, fitToBudget } from './plan/estimate.js';
+export { checkClaims } from './verify/claims.js';
+export { runChecks } from './verify/checks.js';
+export { sealReceipt, verifyReceiptIntegrity } from './verify/receipts.js';
+export { addMemory, searchMemory, allMemory } from './memory/store.js';
+export { logDecision, searchDecisions } from './memory/decisions.js';
+export { scanSecrets, redact } from './security/secrets.js';
+export { detectInjection, wrapUntrusted } from './security/injection.js';
+export { audit, verifyAudit, exportAudit } from './security/audit.js';
+export { securityGate } from './security/gate.js';
+export { generateSbom } from './security/sbom.js';
+export { generateKeys, signTree, verifyTree } from './security/signing.js';
+export { listRecipes, getRecipe, renderRecipe } from './extend/recipes.js';
+export { buildMap, writeMap } from './extend/map.js';
+export { startConsole } from './ui/console.js';
+export { startMcpServer } from './mcp/server.js';

@@ -1,0 +1,24 @@
+{
+  "name": "fix-flaky-test",
+  "description": "Find why a test is flaky and make it deterministic without weakening it.",
+  "params": {
+    "test": {
+      "description": "Test name or file",
+      "required": true
+    }
+  },
+  "brief": "Fix flaky test {{test}}",
+  "tasks": [
+    {
+      "title": "Make {{test}} deterministic",
+      "description": "Find the source of nondeterminism in {{test}} (timing, ordering, shared state, randomness, network, time zones) and remove it. Do not add retries or sleeps, and do not weaken assertions. Run the test at least 10 times to confirm.",
+      "type": "test",
+      "complexity": "medium",
+      "acceptance": [
+        "The root cause is explained in the summary",
+        "No retries, sleeps or weakened assertions were added",
+        "The test passes on 10 consecutive runs"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "name": "sigil",
+  "version": "1.0.0",
+  "description": "Agent teams for Claude Code that prove their work. Parallel agents that plan, build, test and review, with receipts, hard budgets, full replay and security on by default.",
+  "type": "module",
+  "bin": {
+    "sigil": "bin/sigil.js"
+  },
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "plugin/",
+    "recipes/",
+    "assets/",
+    "bench/",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "THREAT-MODEL.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node scripts/run-tests.js",
+    "lint": "node scripts/lint.js",
+    "check": "npm run lint && npm test"
+  },
+  "engines": {
+    "node": ">=20.10"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "codex",
+    "ai-agents",
+    "agent-orchestration",
+    "multi-agent",
+    "agent-harness",
+    "mcp",
+    "mcp-server",
+    "code-review",
+    "receipts",
+    "llm-ops",
+    "devtools"
+  ],
+  "author": "Athul Iyju Jacob (https://www.athuliyjujacob.com)",
+  "license": "MIT",
+  "homepage": "https://github.com/aijacob/sigil#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aijacob/sigil.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aijacob/sigil/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

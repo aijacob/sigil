@@ -1,0 +1,23 @@
+{
+  "name": "add-docs",
+  "description": "Write or refresh documentation for a module or the whole project.",
+  "params": {
+    "target": {
+      "description": "Module, folder or 'project'",
+      "default": "project"
+    }
+  },
+  "brief": "Document {{target}}",
+  "tasks": [
+    {
+      "title": "Document {{target}}",
+      "description": "Write clear, accurate documentation for {{target}}: what it does, how to use it with an example, configuration, and gotchas. Only document behaviour the code actually has.",
+      "type": "docs",
+      "complexity": "small",
+      "acceptance": [
+        "Every public function or command in scope is covered",
+        "Examples run as written"
+      ]
+    }
+  ]
+}

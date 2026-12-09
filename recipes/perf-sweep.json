@@ -1,0 +1,74 @@
+{
+  "name": "perf-sweep",
+  "description": "Five classic performance fixes, each proven with evidence: N+1 queries, indexes, caching, lazy images, and an optimistic UI proposal.",
+  "params": {
+    "cacheTargets": {
+      "description": "Data that rarely changes and is safe to cache (e.g. 'country list, feature flags'). Leave empty to only report candidates.",
+      "default": ""
+    },
+    "scope": {
+      "description": "Folder to focus on (optional)",
+      "default": ""
+    }
+  },
+  "brief": "Performance sweep {{scope}}",
+  "tasks": [
+    {
+      "title": "Find and fix N+1 queries {{scope}}",
+      "description": "Find database or API calls made inside loops (an N+1 pattern) {{scope}}. Replace each with a batched query, a join or eager loading. For each fix, add or update a test that shows the number of queries no longer grows with the number of items (count queries, or assert a single batched call). Report every N+1 found, fixed or not.",
+      "type": "perf",
+      "complexity": "large",
+      "acceptance": [
+        "Each fixed N+1 has a test proving a constant number of queries",
+        "Behaviour and results are unchanged",
+        "All tests pass"
+      ]
+    },
+    {
+      "title": "Add indexes to search and filter columns (migration)",
+      "description": "Find columns used in WHERE, JOIN, ORDER BY and search filters that have no index. Add them through the project's migration system as a reversible migration. In the summary, name the query each index serves. Do not add indexes to tiny tables or write-heavy columns without saying why.",
+      "type": "perf",
+      "complexity": "medium",
+      "acceptance": [
+        "One reversible migration adds the indexes",
+        "Each index is justified by a named query",
+        "Migrations apply and roll back cleanly in tests"
+      ]
+    },
+    {
+      "title": "Cache data that rarely changes",
+      "description": "Cache only these: {{cacheTargets}}. If that list is empty, do not add any cache; instead list the best candidates with their read frequency and how they change. For each cache added: set an explicit expiry, invalidate it where the data is written, and add a test that a write is visible after invalidation.",
+      "type": "perf",
+      "complexity": "medium",
+      "acceptance": [
+        "Only the listed data is cached",
+        "Every cache has expiry and invalidation",
+        "A test proves writes are not hidden by the cache"
+      ]
+    },
+    {
+      "title": "Lazy-load images below the fold",
+      "description": "Add loading=\"lazy\" and decoding=\"async\" to images that are below the fold. Keep above-the-fold and hero images eager (and fetchpriority=\"high\" for the main hero). Add explicit width and height (or aspect-ratio) to avoid layout shift. Cover framework image components too.",
+      "type": "perf",
+      "complexity": "small",
+      "acceptance": [
+        "Below-the-fold images are lazy",
+        "Hero and above-the-fold images stay eager",
+        "Images have dimensions to prevent layout shift"
+      ]
+    },
+    {
+      "title": "Draft optimistic UI updates (proposal only)",
+      "description": "Do not change application code. Write docs/sigil/optimistic-ui.md that lists the user actions that would feel faster with optimistic updates, and for each: the draft code change, how the UI rolls back on failure, and what the user sees on error. Optimistic UI needs a product decision, so this is a proposal for a person to review.",
+      "type": "docs",
+      "complexity": "medium",
+      "files": [
+        "docs/sigil/optimistic-ui.md"
+      ],
+      "acceptance": [
+        "Only the proposal document is added",
+        "Every proposed change includes rollback and error behaviour"
+      ]
+    }
+  ]
+}

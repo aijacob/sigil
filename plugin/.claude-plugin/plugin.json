@@ -1,0 +1,14 @@
+{
+  "name": "sigil",
+  "displayName": "sigil",
+  "version": "1.0.0",
+  "description": "Agent teams for Claude Code that prove their work: parallel agents in isolated worktrees, verified by tests, an independent reviewer and a claim checker, with receipts, hard budgets, replay and security on by default.",
+  "author": { "name": "Athul Iyju Jacob", "url": "https://www.athuliyjujacob.com" },
+  "homepage": "https://github.com/aijacob/sigil#readme",
+  "repository": "https://github.com/aijacob/sigil",
+  "license": "MIT",
+  "keywords": ["agents", "orchestration", "receipts", "code-review", "security", "budgets", "worktrees"],
+  "mcpServers": {
+    "sigil": { "command": "npx", "args": ["-y", "sigil@1.0.0", "mcp"] }
+  }
+}

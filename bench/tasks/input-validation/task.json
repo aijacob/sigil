@@ -1,0 +1,1 @@
+{ "brief": "parseAge(value) should throw a TypeError with a clear message when value is not a whole number between 0 and 150 (strings like \"42\" are fine). Add tests for the invalid cases.", "verify": "node --test" }

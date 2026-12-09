@@ -1,0 +1,18 @@
+{
+  "name": "docs-sync",
+  "description": "Find documentation that no longer matches the code and fix it.",
+  "params": {},
+  "brief": "Sync docs with code",
+  "tasks": [
+    {
+      "title": "Sync documentation with the code",
+      "description": "Compare README, docs and doc comments with the current code. Fix outdated commands, options, examples and API descriptions. List every fix in the summary.",
+      "type": "docs",
+      "complexity": "medium",
+      "acceptance": [
+        "Every documented command and option exists in the code",
+        "Examples match current behaviour"
+      ]
+    }
+  ]
+}

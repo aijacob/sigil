@@ -1,0 +1,23 @@
+{
+  "name": "security-sweep",
+  "description": "Review the codebase for common vulnerabilities and fix the clear-cut ones.",
+  "params": {
+    "area": {
+      "description": "Folder to focus on (optional)",
+      "default": ""
+    }
+  },
+  "brief": "Security sweep {{area}}",
+  "tasks": [
+    {
+      "title": "Fix clear-cut security issues {{area}}",
+      "description": "Look for injection (SQL, command, path traversal), missing input validation, secrets in code, unsafe deserialisation, disabled TLS verification, XSS sinks and missing authorisation checks {{area}}. Fix issues that have an unambiguous fix and add a test for each. List anything that needs a product decision instead of changing it.",
+      "type": "security",
+      "complexity": "large",
+      "acceptance": [
+        "Each fix has a test",
+        "Issues needing a decision are listed, not changed"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "upgrade-dependency",
+  "description": "Upgrade one dependency safely: read the changelog, update code for breaking changes, keep tests green.",
+  "params": {
+    "package": {
+      "description": "Package name",
+      "required": true
+    },
+    "version": {
+      "description": "Target version",
+      "default": "latest"
+    }
+  },
+  "brief": "Upgrade {{package}} to {{version}}",
+  "tasks": [
+    {
+      "title": "Upgrade dependency {{package}} to {{version}}",
+      "description": "Update {{package}} to {{version}} in the manifest and lockfile using the project's package manager. Check the release notes for breaking changes between the current and target versions, update every affected call site, and run the full test suite.",
+      "type": "chore",
+      "complexity": "medium",
+      "acceptance": [
+        "Manifest and lockfile point at the new version",
+        "Breaking changes are handled at every call site",
+        "All tests pass"
+      ]
+    }
+  ]
+}

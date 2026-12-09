@@ -1,0 +1,41 @@
+{
+  "name": "feature-with-tests",
+  "description": "Build a feature test-first: tests that encode the acceptance criteria, then the implementation, then docs.",
+  "params": {
+    "feature": {
+      "description": "What to build",
+      "required": true
+    },
+    "area": {
+      "description": "Folder or module it belongs in",
+      "default": ""
+    }
+  },
+  "brief": "Build: {{feature}}",
+  "tasks": [
+    {
+      "title": "Implement {{feature}} with tests",
+      "description": "Write tests that encode the behaviour first and confirm they fail, then implement {{feature}} {{area}} until they pass. Cover edge cases and invalid input.",
+      "type": "feature",
+      "complexity": "medium",
+      "specFirst": true,
+      "acceptance": [
+        "New tests fail before the change and pass after it",
+        "Existing tests still pass",
+        "Invalid input is handled explicitly"
+      ]
+    },
+    {
+      "title": "Document {{feature}}",
+      "description": "Update the README or docs so someone can use {{feature}} without reading the code.",
+      "type": "docs",
+      "complexity": "small",
+      "deps": [
+        "1"
+      ],
+      "acceptance": [
+        "Usage is documented with an example"
+      ]
+    }
+  ]
+}

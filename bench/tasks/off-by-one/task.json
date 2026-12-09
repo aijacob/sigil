@@ -1,0 +1,1 @@
+{ "brief": "range(start, end) should include both start and end: range(1, 3) must return [1, 2, 3]. Fix the bug and keep the existing tests passing.", "verify": "node --test" }
