@@ -36,3 +36,17 @@ jobs:
           node-version: '22'
       - run: npm install -g @anthropic-ai/claude-code
       - run: claude plugin validate ./plugin && claude plugin validate .
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t sigil .
+      - run: docker run --rm sigil --version
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./
+        with:
+          command: --version
+          anthropic-api-key: not-needed-for-version

@@ -1,5 +1,5 @@
 name: sigil
-description: Run sigil agent teams in GitHub Actions. Fix failing CI, work labelled issues or run recipes, with receipts and a pull request.
+description: Run sigil agent teams in CI. Fix failing builds, work labelled issues or run recipes, with receipts and a pull request.
 author: Athul Iyju Jacob
 branding:
   icon: check-circle
@@ -12,9 +12,9 @@ inputs:
     description: Anthropic API key for Claude Code (pass a secret)
     required: true
   version:
-    description: sigil version to install
+    description: sigil version to install from npm. Leave empty to use the copy of sigil at the Action ref you pinned.
     required: false
-    default: "1.0.0"
+    default: ""
   node-version:
     description: Node.js version
     required: false
@@ -29,7 +29,16 @@ runs:
       shell: bash
       env:
         SIGIL_VERSION: ${{ inputs.version }}
-      run: npm install -g @anthropic-ai/claude-code "sigil@${SIGIL_VERSION}"
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        npm install -g @anthropic-ai/claude-code
+        if [ -n "$SIGIL_VERSION" ]; then
+          npm install -g "sigil@${SIGIL_VERSION}"
+        else
+          # The Action's own checkout: same code as the ref in `uses:`, no registry needed.
+          npm install -g --ignore-scripts "$ACTION_PATH"
+        fi
+        sigil --version
     - name: Run sigil
       shell: bash
       env:
@@ -37,8 +46,8 @@ runs:
         GH_TOKEN: ${{ github.token }}
         SIGIL_ARGS: ${{ inputs.command }}
       run: |
-        git config user.name "sigil"
-        git config user.email "sigil@users.noreply.github.com"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         # Split arguments without evaluating them, so the input can never run shell code.
         read -r -a ARGS <<< "$SIGIL_ARGS"
         sigil "${ARGS[@]}"

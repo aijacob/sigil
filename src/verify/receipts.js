@@ -56,7 +56,7 @@ export function taskMarkdown(r) {
     '',
     `**Status:** ${statusWord(r.status)}  `,
     `**Run:** ${r.runId} · **Provider:** ${r.provider || 'n/a'} · **Model:** ${r.model || 'n/a'}  `,
-    `**Cost:** ${r.cost.known ? usd(r.cost.usd) : 'not reported by provider'} · **Tokens:** ${fmtTokens(r.cost.tokens.input)} in, ${fmtTokens(r.cost.tokens.output)} out · **Sigil overhead:** ${fmtTokens(r.cost.overheadTokens)} tokens (est.)  `,
+    `**Cost:** ${r.cost.known ? usd(r.cost.usd) : 'not reported by provider'} · **Tokens:** ${fmtTokens(r.cost.tokens.input)} in, ${fmtTokens(r.cost.tokens.output)} out · **sigil overhead:** ${fmtTokens(r.cost.overheadTokens)} tokens (est.)  `,
     `**Time:** ${fmtDuration(r.durationMs)} · **Branch:** \`${r.branch}\` · **Commit:** \`${(r.commit || '').slice(0, 12)}\``,
     '',
     '## Summary',

@@ -52,12 +52,13 @@ ${c.bold('Start')}
   sigil init                      Set up sigil in this repo (previews every change first)
   sigil demo                      Try everything on a throwaway repo, no AI calls, no cost
   sigil doctor                    Check setup, show active features and token overhead
+  sigil scan · sigil uninstall    Refresh the repo profile · remove sigil (--keep-data keeps runs)
 
 ${c.bold('Run work')}
   sigil run "goal"                Plan, show the ghost run, ask to approve, then execute
   sigil plan "goal"               Plan only (prints the ghost run)
   sigil ghost [run]               Predicted files, cost and risks for a planned run
-  sigil approve [run] [--task t2] Approve a run, or one risky task
+  sigil approve [run] [--task t2] Approve a run, or one risky task (sigil reject --task t2 skips it)
   sigil resume [run]              Continue a paused, waiting or interrupted run
   sigil fix --issue 12 | --ci     Ticket-to-Fix from a GitHub issue, failing CI, --linear or --jira
   sigil address-review <pr>       Turn PR review comments into a run
@@ -72,15 +73,17 @@ ${c.bold('Watch and steer')}
 ${c.bold('Results')}
   sigil receipt [run] [task]      Receipt with diff, checks, review, claim check and cost (--open for HTML)
   sigil explain [run]             Plain-English account of the run
-  sigil merge [run] · sigil pr [run] · sigil rollback [run] [--task t1]
+  sigil merge [run] · sigil pr [run] · sigil rollback [run] [--task t1] · sigil clean [run|--finished]
   sigil replay [run] · sigil fork <run> [--at sha] · sigil compare <a> <b>
 
 ${c.bold('Knowledge and cost')}
-  sigil memory list|search|add|edit|rm|prune · sigil decisions [query] · sigil rules
+  sigil memory list|search|add|edit|rm|prune · sigil rules
+  sigil decisions [query] · sigil decide "X" --why "Y"
   sigil stats · sigil spend · sigil map
 
 ${c.bold('Security and trust')}
-  sigil audit verify|export · sigil sbom · sigil keygen · sigil plugin new|validate|sign|install|list|rm
+  sigil audit verify|export · sigil sbom · sigil keygen · sigil trust <key.pub.pem>
+  sigil plugin new|validate|sign|install|list|rm
 
 ${c.bold('Automation')}
   sigil schedule add|list|rm|run-due|workflow · sigil eval · sigil bench · sigil mcp
@@ -100,7 +103,10 @@ function requireInit(root) {
 
 async function confirm(question, { yes = false } = {}) {
   if (yes) return true;
-  if (!process.stdin.isTTY) return false;
+  if (!process.stdin.isTTY) {
+    out(c.gray(`${question} Not confirmed: there is no terminal to ask in. Pass --yes to confirm.`));
+    return false;
+  }
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   try {
     const a = (await rl.question(`${question} ${c.gray('[y/N]')} `)).trim().toLowerCase();
@@ -410,6 +416,8 @@ const COMMANDS = {
   async stop(args, flags) {
     const root = resolveRoot(flags.cwd);
     const id = runIdArg(root, args[0]);
+    const run = loadRun(root, id);
+    if (!engineAlive(run)) return out(`${sym.warn} ${id} is not running (${run.status}), so there is nothing to stop.`);
     sendControl(root, id, 'stop');
     out(`${sym.ok} Stop sent to ${id}. Running agents stop and their work so far is kept on their branches.`);
   },
@@ -417,6 +425,8 @@ const COMMANDS = {
   async pause(args, flags) {
     const root = resolveRoot(flags.cwd);
     const id = runIdArg(root, args[0]);
+    const run = loadRun(root, id);
+    if (!engineAlive(run)) return out(`${sym.warn} ${id} is not running (${run.status}), so there is nothing to pause.`);
     sendControl(root, id, 'pause');
     out(`${sym.ok} ${id} will pause after the tasks now running finish. Continue with \`sigil resume ${id}\`.`);
   },
@@ -475,7 +485,10 @@ const COMMANDS = {
     const id = runIdArg(root, positionals[0]);
     const name = positionals[1] ? assertId(positionals[1], 'task id') : 'run';
     const p = receiptPaths(root, id, name);
-    if (!existsSync(p.json)) throw new SigilError('NOT_FOUND', `No receipt "${name}" for ${id} yet.`);
+    if (!existsSync(p.json)) {
+      const what = name === 'run' ? `No run receipt for ${id} yet` : `No receipt for task ${name} in ${id} yet`;
+      throw new SigilError('NOT_FOUND', `${what}. Receipts are written when work finishes; see progress with \`sigil status ${id}\`.`);
+    }
     if (flags.json) return out(readFileSync(p.json, 'utf8'));
     if (values.open) {
       openFile(p.html);
@@ -523,7 +536,10 @@ const COMMANDS = {
     const ok = await confirm(values.task ? `Revert task ${values.task} from ${id}'s result branch?` : `Roll back ${id}?`, { yes: values.yes });
     if (!ok) return out(c.gray('Nothing changed.'));
     const r = rollbackRun(root, id, { taskId: values.task ? assertId(values.task, 'task id') : null });
-    out(`${sym.ok} Rolled back: ${JSON.stringify(r)}`);
+    if (flags.json) return out(JSON.stringify(r, null, 2));
+    if (r.reverted === 'merge') out(`${sym.ok} Reverted the merge of ${id}${r.sha ? ` with commit ${r.sha.slice(0, 12)}` : ''}.`);
+    else if (r.reverted === 'branches') out(`${sym.ok} Removed ${r.removed?.length ?? 0} branch${r.removed?.length === 1 ? '' : 'es'} from ${id}; nothing had been merged.`);
+    else out(`${sym.ok} Reverted task ${r.reverted} on ${id}'s result branch.`);
   },
 
   async clean(args, flags) {
@@ -726,8 +742,10 @@ const COMMANDS = {
     const { values } = parseArgs({ args, options: { since: { type: 'string' } } });
     const r = spendReport(root, { since: values.since });
     if (flags.json) return out(JSON.stringify(r, null, 2));
-    out(`${c.bold('Total')} ${usd(r.total)} over ${r.calls} calls`);
+    if (!r.calls) return out('No spend recorded yet. Costs appear here once agents run.');
+    out(`${c.bold('Total')} ${usd(r.total)} over ${r.calls} call${r.calls === 1 ? '' : 's'}`);
     const section = (title, m) => {
+      if (!Object.keys(m).length) return;
       out(c.bold(`\n${title}`));
       for (const [k, v] of Object.entries(m).sort((a, b) => b[1].costUsd - a[1].costUsd).slice(0, 15)) out(`  ${k.padEnd(28)} ${usd(v.costUsd).padStart(9)}  ${String(v.calls).padStart(4)} calls  overhead ${fmtTokens(v.overheadTokens)} tok${v.unknownCost ? c.gray(` · ${v.unknownCost} without reported cost`) : ''}`);
     };

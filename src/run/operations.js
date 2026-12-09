@@ -130,7 +130,7 @@ export function explainRun(root, runId) {
   const lines = [];
   const tasks = run.plan.tasks;
   lines.push(`You asked: "${briefTitle(run.brief)}"${tasks.length > 1 ? ` and ${tasks.length - 1} more item(s)` : ''}.`);
-  lines.push(`Sigil split this into ${tasks.length} task${tasks.length === 1 ? '' : 's'} (planned by ${run.plan.planner}), estimated at ${usd(run.estimate?.expected)} (range ${usd(run.estimate?.low)} to ${usd(run.estimate?.high)}).`);
+  lines.push(`sigil split this into ${tasks.length} task${tasks.length === 1 ? '' : 's'} (planned by ${run.plan.planner}), estimated at ${usd(run.estimate?.expected)} (range ${usd(run.estimate?.low)} to ${usd(run.estimate?.high)}).`);
   if (run.plan.conflicts?.length) lines.push(`To avoid merge conflicts it ran ${run.plan.conflicts.map((c) => `${c.b} after ${c.a}`).join(', ')}, because they edit the same files.`);
   if (run.budget?.autopilotChanges?.length) lines.push(`To fit the budget it made these changes: ${run.budget.autopilotChanges.join('; ')}.`);
   for (const t of tasks) {
