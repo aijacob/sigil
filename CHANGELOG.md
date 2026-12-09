@@ -11,6 +11,9 @@ First release.
 - Verification: project checks with flaky detection and one retry, independent reviewer, claim checker, security
   gate, regression snapshots, sealed receipts (JSON, Markdown, HTML).
 - Memory and learning: project and team memory, decision log, outcome-based routing, review-driven rules.
+- Brand: the sigil mark (a seal holding a sprout: the curl for new work, the check for proof, three dots for tests,
+  review and claim check) in the console, receipts and favicons; logo, icon, screenshots and social preview in
+  `assets/`.
 - Security: policy as code, guard hook, permission tiers, injection guard, secrets scanner, hash-chained audit log,
   signed plugins, SBOM.
 - Interfaces: CLI, terminal views, web console, status line, notifications (desktop, ntfy, Slack, Discord,

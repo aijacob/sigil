@@ -5,7 +5,7 @@ import { chmodSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { readJSON, writeJSON, readText } from '../util/fs.js';
 import { sigilDir, loadConfig } from '../core/config.js';
-import { listRuns, loadRun, readEvents, updateRun } from '../core/state.js';
+import { listRuns, loadRun, readEvents, updateRun, briefTitle } from '../core/state.js';
 import { approve as approveRun } from '../run/engine.js';
 import { sendControl, killSwitchOn, setKillSwitch, killReason } from '../run/control.js';
 import { spentToday, spentTotal } from '../core/ledger.js';
@@ -50,7 +50,7 @@ function summary(run) {
   const states = Object.values(run.tasks);
   return {
     id: run.id,
-    brief: run.brief.split('\n')[0].slice(0, 160),
+    brief: briefTitle(run.brief),
     status: run.status,
     approved: run.approved,
     createdAt: run.createdAt,

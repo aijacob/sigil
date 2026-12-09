@@ -8,6 +8,8 @@ import { RISK_CATEGORIES } from './risk.js';
  * Ghost run: predicts what a plan will touch and what could break,
  * without running any agent or writing any file.
  */
+const isDocFile = (f) => /\.(md|mdx|rst|adoc|txt)$/i.test(f) || /(^|\/)docs?\//i.test(f);
+
 export function ghostRun(root, run, cfg) {
   const files = walkFiles(root);
   const graph = importGraph(root, files);
@@ -15,14 +17,18 @@ export function ghostRun(root, run, cfg) {
   const estimate = estimatePlan(root, run.plan, cfg, wavesList);
   const tasks = run.plan.tasks.map((t) => {
     const existing = t.files.filter((f) => !t.newFiles?.includes(f));
-    const dependents = dependentsOf(graph, existing, 2);
+    // A docs task reads the code it documents; only doc files are expected to change.
+    const willChange = t.type === 'docs' ? existing.filter(isDocFile) : existing;
+    const willRead = t.type === 'docs' ? existing.filter((f) => !isDocFile(f)) : [];
+    const dependents = dependentsOf(graph, willChange, 2);
     return {
       id: t.id,
       title: t.title,
       type: t.type,
       complexity: t.complexity,
       model: estimate.perTask[t.id]?.model,
-      willChange: existing,
+      willChange,
+      willRead,
       willCreate: t.newFiles || [],
       mayBreak: dependents.filter((f) => !isTestFile(f)).slice(0, 15),
       testsToWatch: dependents.filter(isTestFile).slice(0, 15),

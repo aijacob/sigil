@@ -14,7 +14,7 @@ import { loadConfig, sigilDir } from './core/config.js';
 import { planInstall, applyInstall, uninstall } from './core/install.js';
 import { scanRepo, saveProfile } from './core/profile.js';
 import { doctor } from './core/doctor.js';
-import { loadRun, listRuns, latestRunId, readEvents, updateRun } from './core/state.js';
+import { loadRun, listRuns, latestRunId, readEvents, updateRun, briefTitle } from './core/state.js';
 import { planRun, executeRun, approve } from './run/engine.js';
 import { sendControl, setKillSwitch } from './run/control.js';
 import { mergeRun, rollbackRun, cleanRun, prRun, explainRun, forkRun, compareRuns } from './run/operations.js';
@@ -403,7 +403,7 @@ const COMMANDS = {
     if (!runs.length) return out(c.gray('No runs yet.'));
     for (const r of runs.slice(0, 30)) {
       const states = Object.values(r.tasks);
-      out(`${c.gray(r.id)}  ${colorStatus(r.status).padEnd(stripAnsi(colorStatus(r.status)).length + Math.max(0, 15 - r.status.length))} ${states.filter((s) => s.status === 'done').length}/${states.length}  ${usd(r.totals?.costUsd).padStart(7)}  ${r.brief.split('\n')[0].slice(0, 70)}`);
+      out(`${c.gray(r.id)}  ${colorStatus(r.status).padEnd(stripAnsi(colorStatus(r.status)).length + Math.max(0, 15 - r.status.length))} ${states.filter((s) => s.status === 'done').length}/${states.length}  ${usd(r.totals?.costUsd).padStart(7)}  ${briefTitle(r.brief).slice(0, 70)}`);
     }
   },
 

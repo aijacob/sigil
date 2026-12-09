@@ -1,7 +1,7 @@
 import { createInterface } from 'node:readline';
 import { spawn } from 'node:child_process';
 import { repoRoot } from '../core/git.js';
-import { loadRun, listRuns, latestRunId } from '../core/state.js';
+import { loadRun, listRuns, latestRunId, briefTitle } from '../core/state.js';
 import { loadConfig } from '../core/config.js';
 import { planRun } from '../run/engine.js';
 import { ghostRun } from '../plan/ghost.js';
@@ -86,7 +86,7 @@ export async function callTool(root, name, args = {}) {
       return statusText(loadRun(root, id));
     }
     case 'sigil_runs':
-      return listRuns(root).slice(0, Math.min(args.limit || 10, 50)).map((r) => `- ${r.id} ${r.status} · ${r.plan.tasks.length} tasks · ${usd(r.totals?.costUsd)} · ${r.brief.split('\n')[0].slice(0, 80)}`).join('\n') || 'No runs yet.';
+      return listRuns(root).slice(0, Math.min(args.limit || 10, 50)).map((r) => `- ${r.id} ${r.status} · ${r.plan.tasks.length} tasks · ${usd(r.totals?.costUsd)} · ${briefTitle(r.brief).slice(0, 80)}`).join('\n') || 'No runs yet.';
     case 'sigil_explain': {
       const id = args.runId ? assertId(args.runId, 'run id') : latestRunId(root);
       return id ? explainRun(root, id) : 'No runs yet.';

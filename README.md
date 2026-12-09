@@ -1,8 +1,9 @@
-<p align="center">
-  <img src="assets/icon.png" alt="sigil" width="112" height="112">
-</p>
-
-<h1 align="center">sigil</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo.svg" alt="sigil" width="240">
+  </picture>
+</h1>
 
 <p align="center"><strong>Agent teams for Claude Code that prove their work.</strong></p>
 
@@ -24,6 +25,10 @@ npx sigil demo        # see a full run on a throwaway repo: no AI calls, no cost
 npx sigil init        # set up your repo (shows every file it will touch first)
 sigil run "add rate limiting to the login endpoint" --budget 3
 ```
+
+<p align="center">
+  <img src="assets/screenshots/hero.png" alt="A sigil run in the terminal next to the receipt it produced: tests sigil ran, the independent review and the claim check" width="100%">
+</p>
 
 ---
 
@@ -76,6 +81,26 @@ flowchart LR
 9. **You decide.** `sigil merge`, `sigil pr`, `sigil fork` or `sigil rollback`.
 10. **Learn.** Outcomes tune model routing per task type, agents' lessons go into project memory, and review findings
     become proposed rules that every future agent follows once you approve them.
+
+## See it
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/receipt.png" alt="A task receipt: files changed, checks sigil ran, independent review, claim check and security gate"></td>
+    <td width="50%"><img src="assets/screenshots/terminal.png" alt="npx sigil demo: the ghost run, live events and the final run summary with cost against budget"></td>
+  </tr>
+  <tr>
+    <td><b>Receipt.</b> What changed, the checks sigil ran itself, the independent review and every claim checked against the evidence.</td>
+    <td><b>Run.</b> A ghost run predicts files, waves and cost before anything changes, then the run reports cost against budget.</td>
+  </tr>
+</table>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/console-dark.png">
+  <img src="assets/screenshots/console.png" alt="The sigil web console: spend against budget, the agent map, tasks with review scores and receipts, the timeline and the kill switch">
+</picture>
+
+<p align="center"><sub>The web console (<code>sigil console</code>): spend against budget, agent map, receipts, timeline and the kill switch. Screenshots come from <code>npx sigil demo</code>.</sub></p>
 
 ## Quick start
 

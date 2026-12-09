@@ -517,3 +517,21 @@ test('MCP server speaks JSON-RPC over stdio and never exposes approval', async (
   p.stdin.end();
   cleanup(root);
 });
+
+test('ghost run: a docs task reads the code it documents instead of changing it', async () => {
+  const { ghostRun } = await import('../src/plan/ghost.js');
+  const { renderGhost } = await import('../src/ui/tui.js');
+  const root = sampleRepo();
+  try {
+    const { tasks } = normalizeTasks([{ title: 'Document the math add function', type: 'docs', files: ['src/math.js', 'README.md'] }], { root, policy: loadPolicy(root) });
+    const run = { id: 'run-test', plan: { tasks }, tasks: { t1: { status: 'planned' } }, budget: {} };
+    const g = ghostRun(root, run, loadConfig(root));
+    assert.deepEqual(g.tasks[0].willChange, ['README.md']);
+    assert.deepEqual(g.tasks[0].willRead, ['src/math.js']);
+    const text = renderGhost(g, run).replace(/\x1b\[[0-9;]*m/g, '');
+    assert.match(text, /changes: README\.md/);
+    assert.match(text, /reads: src\/math\.js/);
+  } finally {
+    cleanup(root);
+  }
+});

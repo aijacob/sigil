@@ -5,6 +5,7 @@ import { redact, redactDeep } from '../security/secrets.js';
 import { usd, fmtTokens, fmtDuration } from '../util/tokens.js';
 import { runDir } from '../core/state.js';
 import { VERSION } from '../version.js';
+import { markSVG, faviconLink } from '../ui/brand.js';
 
 const MAX_DIFF_IN_RECEIPT = 200_000;
 
@@ -178,6 +179,7 @@ export function receiptHTML(r) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>${esc(title)}</title>
+${faviconLink()}
 <style>
 :root{--bg:#fbfaf7;--fg:#1c1b19;--muted:#6b675f;--line:#e4e0d8;--card:#ffffff;--ok:#1f7a4d;--bad:#b3261e;--add:#e6f4ea;--del:#fdecea;--hunk:#eef1f8;--accent:#5b4bd6}
 @media (prefers-color-scheme:dark){:root{--bg:#141413;--fg:#ecebe7;--muted:#a19d94;--line:#2c2b28;--card:#1c1b19;--ok:#5cc28c;--bad:#f2867d;--add:#15301f;--del:#3a1714;--hunk:#1d2233;--accent:#a99cff}}
@@ -192,12 +194,12 @@ pre.code code{border:0;padding:0;background:none;display:block}pre.code span{dis
 .add{background:var(--add)}.del{background:var(--del)}.hunk{background:var(--hunk);color:var(--muted)}
 ul{padding-left:20px}li{margin:3px 0}hr{border:0;border-top:1px solid var(--line);margin:32px 0 12px}
 p:last-child{color:var(--muted);font-size:12px;word-break:break-all}
-.brand{color:var(--accent);font-weight:700;letter-spacing:.02em}
+.head{display:flex;align-items:center;gap:10px}.brand{color:var(--fg);font-weight:700;letter-spacing:.01em;display:inline-flex;align-items:center;gap:8px}
 </style>
 </head>
 <body>
 <main>
-<div><span class="brand">sigil</span> <span class="badge ${status}">${esc(statusWord(r.status))}</span></div>
+<div class="head"><span class="brand">${markSVG({ size: 22 })}sigil</span> <span class="badge ${status}">${esc(statusWord(r.status))}</span></div>
 ${mdToHtml(md)}
 </main>
 </body>

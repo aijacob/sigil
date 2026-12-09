@@ -25,8 +25,10 @@ export function colorStatus(s) {
 
 function bar(fraction, width = 20) {
   const f = Math.max(0, Math.min(1, fraction || 0));
-  const filled = Math.round(f * width);
-  return '█'.repeat(filled) + '░'.repeat(width - filled);
+  // Any spend shows at least one block, so a small cost never reads as zero.
+  const filled = f > 0 ? Math.max(1, Math.round(f * width)) : 0;
+  const used = '█'.repeat(filled);
+  return (fraction > 1 ? c.red(used) : c.magenta(used)) + c.gray('░'.repeat(width - filled));
 }
 
 /** Terminal view of a run, used by `sigil status` and `sigil watch`. */
@@ -75,6 +77,8 @@ export function renderGhost(g, run) {
     lines.push(`${c.bold(t.id)} ${t.title}  ${c.gray(`${t.type} · ${t.complexity} · ${t.model} · ~${usd(t.cost?.expected)}`)}`);
     if (t.willChange.length) lines.push(`  changes: ${t.willChange.join(', ')}`);
     if (t.willCreate.length) lines.push(`  creates: ${t.willCreate.join(', ')}`);
+    if (!t.willChange.length && !t.willCreate.length) lines.push(c.gray('  changes: new files only'));
+    if (t.willRead?.length) lines.push(c.gray(`  reads: ${t.willRead.join(', ')}`));
     if (t.mayBreak.length) lines.push(`  could affect: ${t.mayBreak.slice(0, 8).join(', ')}${t.mayBreak.length > 8 ? ', …' : ''}`);
     if (t.testsToWatch.length) lines.push(`  tests to watch: ${t.testsToWatch.slice(0, 6).join(', ')}`);
     if (t.risks.length) lines.push(`  ${c.yellow('risk:')} ${t.risks.join(', ')}${t.needsApproval.length ? c.yellow(' · needs explicit approval') : ''}`);

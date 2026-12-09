@@ -2,6 +2,8 @@
  * The console page: one self-contained HTML document with inline CSS and
  * a nonce'd script. All data is rendered with textContent, never as HTML.
  */
+import { markSVG, faviconLink } from './brand.js';
+
 export function consolePage({ token, nonce, version }) {
   return `<!doctype html>
 <html lang="en">
@@ -10,6 +12,7 @@ export function consolePage({ token, nonce, version }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="sigil-token" content="${token}">
 <title>sigil console</title>
+${faviconLink()}
 <style>
 :root{--bg:#f7f5f0;--panel:#fffdf9;--fg:#1d1b18;--muted:#6f6a61;--line:#e2ddd3;--accent:#4f3fd1;--ok:#1f7a4d;--warn:#9a6200;--bad:#b3261e;--chip:#efebe3;--focus:#4f3fd1}
 @media (prefers-color-scheme:dark){:root{--bg:#121211;--panel:#1a1917;--fg:#ecebe6;--muted:#a29e95;--line:#2e2c29;--accent:#a99cff;--ok:#5cc28c;--warn:#e5b45c;--bad:#f2867d;--chip:#26241f;--focus:#a99cff}}
@@ -17,7 +20,7 @@ export function consolePage({ token, nonce, version }) {
 button,textarea,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2;flex-wrap:wrap}
-.brand{font-weight:800;letter-spacing:.02em;color:var(--accent);font-size:16px}
+.brand{font-weight:800;letter-spacing:.01em;color:var(--fg);font-size:17px;display:inline-flex;align-items:center;gap:8px}
 .spacer{flex:1}.muted{color:var(--muted)}.small{font-size:12px}
 .btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 12px;cursor:pointer;min-height:34px}
 .btn:hover{border-color:var(--muted)}.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -36,8 +39,8 @@ h1{font-size:20px;margin:0 0 4px;line-height:1.3}h2{font-size:14px;text-transfor
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .meter{height:8px;background:var(--chip);border-radius:999px;overflow:hidden;min-width:160px;flex:1}.meter>div{height:100%;background:var(--accent)}
 .meter.over>div{background:var(--bad)}
-table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:600;color:var(--muted);font-size:12px}
-.map{overflow:auto}.map svg text{fill:var(--fg);font-size:12px}.map .box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-weight:600;color:var(--muted);font-size:12px}
+.map{overflow:auto}.map svg text{fill:var(--fg);font-size:13px;font-weight:600}.map svg text.sub{fill:var(--muted);font-weight:400;font-size:12px}.map .box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
 .map .box.done{stroke:var(--ok)}.map .box.failed,.map .box.stuck,.map .box.conflict{stroke:var(--bad)}.map .box.running{stroke:var(--accent);stroke-width:2.5}.map .box.needs_approval{stroke:var(--warn)}
 .map path{fill:none;stroke:var(--muted);opacity:.6}
 .timeline{max-height:320px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
@@ -51,7 +54,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
 </head>
 <body>
 <header>
-  <span class="brand">sigil</span><span class="muted small">console v${version}</span>
+  <span class="brand">${markSVG({ size: 22 })}sigil</span><span class="muted small">console v${version}</span>
   <span class="spacer"></span>
   <span id="spend" class="small muted" aria-live="polite"></span>
   <button id="kill" class="btn danger" aria-pressed="false" title="Block every agent action immediately">Kill switch</button>
@@ -101,9 +104,19 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
     const k = $('#kill'); k.classList.toggle('on', overview.killSwitch); k.setAttribute('aria-pressed', String(overview.killSwitch)); k.textContent = overview.killSwitch ? 'Kill switch ON' : 'Kill switch';
   }
 
+  function briefTitle(b) {
+    const line = String(b || '').split('\\n').map((l) => l.trim()).find(Boolean) || '';
+    return line.replace(/^(?:[-*]\\s+(?:\\[[ xX]\\]\\s+)?|\\d+[.)]\\s+)/, '').slice(0, 160);
+  }
+  function fit(text, max) {
+    if (text.length <= max) return text;
+    const cut = text.slice(0, max - 1); const sp = cut.lastIndexOf(' ');
+    return (sp > max * 0.5 ? cut.slice(0, sp) : cut) + '…';
+  }
+
   function dagMap(run) {
     const waves = detail.ghost ? detail.ghost.waves : [run.plan.tasks.map((t) => t.id)];
-    const W = 170, H = 54, GX = 60, GY = 18;
+    const W = 232, H = 58, GX = 56, GY = 16;
     const pos = {};
     waves.forEach((wave, c) => wave.forEach((id, i) => (pos[id] = { x: 10 + c * (W + GX), y: 10 + i * (H + GY) })));
     const width = 20 + waves.length * (W + GX), height = 20 + Math.max(...waves.map((w) => w.length)) * (H + GY);
@@ -117,8 +130,8 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
       const p = pos[t.id]; if (!p) continue; const st = run.tasks[t.id];
       const g = svg('g', {}); const title = svg('title', {}); title.textContent = t.id + ' ' + t.title + ' (' + st.status + ')'; g.append(title);
       g.append(svg('rect', { x: p.x, y: p.y, width: W, height: H, rx: 8, class: 'box ' + st.status }));
-      const t1 = svg('text', { x: p.x + 10, y: p.y + 21 }); t1.textContent = (t.id + ' ' + t.title).slice(0, 24); g.append(t1);
-      const t2 = svg('text', { x: p.x + 10, y: p.y + 40, class: 'small' }); t2.textContent = st.status + (st.reviewScore != null ? ' · ' + st.reviewScore + '/10' : ''); g.append(t2);
+      const t1 = svg('text', { x: p.x + 10, y: p.y + 21 }); t1.textContent = fit(t.id + ' ' + t.title, 32); g.append(t1);
+      const t2 = svg('text', { x: p.x + 10, y: p.y + 42, class: 'sub' }); t2.textContent = st.status + (st.reviewScore != null ? ' · ' + st.reviewScore + '/10' : ''); g.append(t2);
       s.append(g);
     }
     return h('div', { class: 'card map' }, s);
@@ -130,7 +143,7 @@ kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
     const run = detail.run;
     const cost = run.totals?.costUsd || 0, budget = run.budget?.perRunUsd;
     const pct = budget ? Math.min(100, (cost / budget) * 100) : 0;
-    box.append(h('h1', {}, run.brief.split('\\n')[0]));
+    box.append(h('h1', {}, briefTitle(run.brief)));
     box.append(h('div', { class: 'row' }, h('span', { class: 'chip s-' + run.status }, run.status), h('span', { class: 'small muted' }, run.id + ' · ' + run.plan.tasks.length + ' tasks · planner ' + run.plan.planner + (detail.alive ? ' · engine live' : ''))));
     box.append(h('div', { class: 'card row' }, h('span', {}, 'Spent ' + usd(cost) + (budget != null ? ' of ' + usd(budget) : '')), h('div', { class: 'meter' + (pct >= 100 ? ' over' : ''), role: 'meter', 'aria-valuenow': pct.toFixed(0), 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': 'Budget used' }, h('div', { style: 'width:' + pct + '%' })), h('span', { class: 'small muted' }, 'Estimate ' + usd(run.estimate?.expected))));
     const controls = h('div', { class: 'row' });
