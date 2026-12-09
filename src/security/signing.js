@@ -1,6 +1,6 @@
 import { generateKeyPairSync, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
 import { join, relative } from 'node:path';
-import { readFileSync, writeFileSync, lstatSync, readdirSync, chmodSync } from 'node:fs';
+import { readFileSync, writeFileSync, lstatSync, readdirSync, chmodSync, openSync, fstatSync, closeSync, constants } from 'node:fs';
 import { sha256, canonicalJSON } from '../util/hash.js';
 import { toPosix, ensureDir } from '../util/fs.js';
 import { SigilError } from '../util/errors.js';
@@ -27,6 +27,17 @@ export function generateKeys(outDir, name = 'sigil') {
  * Hash every file in a folder. Symlinks are refused: a signed package
  * must not be able to point outside itself.
  */
+/** Read a regular file through one handle that refuses symlinks, so the file cannot be swapped between check and read. */
+function readRegularFile(full, rel) {
+  const fd = openSync(full, constants.O_RDONLY | (constants.O_NOFOLLOW || 0));
+  try {
+    if (!fstatSync(fd).isFile()) throw new SigilError('NOT_FILE', `Not a regular file in signed package: ${rel}`);
+    return readFileSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+}
+
 export function hashTree(dir) {
   const files = {};
   const walk = (d) => {
@@ -38,7 +49,7 @@ export function hashTree(dir) {
         if (e.name === '.git') continue;
         walk(full);
       } else if (e.isFile() && rel !== SIGNATURE_FILE) {
-        files[rel] = sha256(readFileSync(full));
+        files[rel] = sha256(readRegularFile(full, rel));
       }
     }
   };

@@ -1,8 +1,7 @@
 import { join } from 'node:path';
-import { writeFileSync, rmSync } from 'node:fs';
+import { writeFileSync, rmSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { splitCommand, run, which } from '../../util/exec.js';
-import { nonce } from '../../util/hash.js';
 import { SigilError } from '../../util/errors.js';
 import { extractJSON } from '../../plan/planner.js';
 
@@ -27,8 +26,10 @@ export function commandProvider(cfg) {
     },
     async invoke(req) {
       if (!template) throw new SigilError('PROVIDER_UNCONFIGURED', 'Set providers.command.template in .sigil/config.json to use the command provider.');
-      const promptFile = join(tmpdir(), `sigil-prompt-${nonce(6)}.md`);
-      writeFileSync(promptFile, req.systemAppend ? `${req.systemAppend}\n\n---\n\n${req.prompt}` : req.prompt);
+      // A fresh private directory (mode 0700) so no other local user can read or swap the prompt.
+      const promptDir = mkdtempSync(join(tmpdir(), 'sigil-prompt-'));
+      const promptFile = join(promptDir, 'prompt.md');
+      writeFileSync(promptFile, req.systemAppend ? `${req.systemAppend}\n\n---\n\n${req.prompt}` : req.prompt, { mode: 0o600, flag: 'wx' });
       try {
         const argv = splitCommand(template).map((a) =>
           a.replaceAll('{promptFile}', promptFile).replaceAll('{model}', req.model || '').replaceAll('{cwd}', req.cwd || ''),
@@ -57,7 +58,7 @@ export function commandProvider(cfg) {
           startFailed: res.code === null && !res.timedOut && !res.aborted,
         };
       } finally {
-        rmSync(promptFile, { force: true });
+        rmSync(promptDir, { recursive: true, force: true });
       }
     },
   };

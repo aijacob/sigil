@@ -97,7 +97,13 @@ export function planInstall(root, opts = {}) {
   return { profile, policy, changes };
 }
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+function checkPointer(pointer) {
+  for (const k of pointer) if (UNSAFE_KEYS.has(String(k))) throw new Error(`Unsafe settings key: ${k}`);
+}
+
 function getAt(obj, pointer) {
+  checkPointer(pointer);
   let cur = obj;
   for (const k of pointer) {
     if (cur === null || typeof cur !== 'object' || !(k in cur)) return undefined;
@@ -107,10 +113,11 @@ function getAt(obj, pointer) {
 }
 
 function setAt(obj, pointer, value) {
+  checkPointer(pointer);
   let cur = obj;
   for (let i = 0; i < pointer.length - 1; i++) {
     const k = pointer[i];
-    if (cur[k] === null || typeof cur[k] !== 'object') cur[k] = {};
+    if (!Object.hasOwn(cur, k) || cur[k] === null || typeof cur[k] !== 'object') cur[k] = {};
     cur = cur[k];
   }
   cur[pointer[pointer.length - 1]] = value;

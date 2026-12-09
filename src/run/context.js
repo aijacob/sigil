@@ -1,4 +1,4 @@
-import { join, extname } from 'node:path';
+import { extname } from 'node:path';
 import { readFileSync, existsSync } from 'node:fs';
 import { estimateTokens } from '../util/tokens.js';
 import { wrapUntrusted } from '../security/injection.js';

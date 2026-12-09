@@ -17,7 +17,7 @@ export const RISK_CATEGORIES = {
   },
   migrations: {
     label: 'Database schema and migrations',
-    paths: /(^|\/)(migrations?|migrate|alembic|prisma\/schema\.prisma|schema\.sql|db\/schema)|\.sql$/i,
+    paths: /(?:^|\/)(?:migrations?|migrate|alembic|db\/schema)(?:\/|$)|(?:^|\/)(?:prisma\/schema\.prisma|schema\.sql)$|\.sql$/i,
     text: /\b(migration|migrate|schema change|alter table|add column|drop column)\b/i,
   },
   deletion: {

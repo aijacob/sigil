@@ -538,3 +538,17 @@ test('ghost run: a docs task reads the code it documents instead of changing it'
     cleanup(root);
   }
 });
+
+test('brief parsing stays linear on hostile input and keeps checkbox and dependency syntax', async () => {
+  const { risksForPaths } = await import('../src/plan/risk.js');
+  const tasks = tasksFromText('- [ ] Add a multiply helper\n2) Document it (after 1)');
+  assert.deepEqual(tasks.map((t) => t.title), ['Add a multiply helper', 'Document it']);
+  assert.deepEqual(tasks[1].deps, ['1']);
+  const started = Date.now();
+  tasksFromText(`- ${' '.repeat(100000)}x\n- (after${' '.repeat(100000)}\n- y`);
+  assert.ok(Date.now() - started < 500, 'parsing a long hostile brief should be fast');
+  const flagged = (p) => risksForPaths([p]).includes('migrations');
+  assert.equal(flagged('db/migrations/001_init.sql'), true);
+  assert.equal(flagged('prisma/schema.prisma'), true);
+  assert.equal(flagged('src/migrateHelper.js'), false);
+});

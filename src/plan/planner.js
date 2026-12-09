@@ -135,14 +135,14 @@ export function tasksFromText(brief) {
   const items = [];
   const header = [];
   for (const line of lines) {
-    const m = line.match(/^\s*(?:[-*]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)(.+)$/);
+    const m = line.match(/^\s*(?:[-*]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(\S.*)$/);
     if (m) items.push(m[1].trim());
     else if (!items.length && line.trim()) header.push(line.trim());
   }
   if (items.length >= 2) {
     return items.map((text) => {
-      const deps = [...text.matchAll(/\(after\s+([^)]+)\)/gi)].flatMap((x) => x[1].split(/[\s,]+/).map((s) => s.replace(/^#/, '')).filter(Boolean));
-      const clean = text.replace(/\(after\s+[^)]+\)/gi, '').trim();
+      const deps = [...text.matchAll(/\(after\s+([^)\s][^)]*)\)/gi)].flatMap((x) => x[1].split(/[\s,]+/).map((s) => s.replace(/^#/, '')).filter(Boolean));
+      const clean = text.replace(/\(after\s+[^)\s][^)]*\)/gi, '').trim();
       const [title, ...rest] = clean.split(/\s*:\s+|\s+[—–-]\s+/);
       return { title: title.slice(0, 160), description: [rest.join(': '), header.join(' ')].filter(Boolean).join('\n'), deps };
     });

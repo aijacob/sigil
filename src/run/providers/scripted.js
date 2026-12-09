@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, appendFileSync, rmSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, rmSync, mkdirSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import { confine } from '../../util/paths.js';
 import { SigilError } from '../../util/errors.js';
@@ -71,7 +71,12 @@ export function scriptedProvider(cfg, root) {
           mkdirSync(dirname(full), { recursive: true });
           appendFileSync(full, a.content ?? '');
         } else if (a.replace !== undefined) {
-          const text = existsSync(full) ? readFileSync(full, 'utf8') : '';
+          let text = '';
+          try {
+            text = readFileSync(full, 'utf8');
+          } catch (err) {
+            if (err.code !== 'ENOENT') throw err;
+          }
           writeFileSync(full, text.replace(a.find, a.with));
         } else if (a.delete !== undefined) {
           rmSync(full, { force: true });

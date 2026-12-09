@@ -39,7 +39,8 @@ for (const file of files) {
       names.push(p.includes(' as ') ? p.split(' as ')[1].trim() : p);
     }
     for (const n of names) {
-      if (!new RegExp(`\\b${n}\\b`).test(body)) report(file, `unused import "${n}"`);
+      // A use is the bare name, not a property of the same name (x.join), though spread (...join) counts.
+      if (!new RegExp(`(?<![\\w$])(?<!(?<!\\.\\.)\\.)${n}(?![\\w$])`).test(body)) report(file, `unused import "${n}"`);
     }
   }
   if (file.includes(`${'src'}`) && /\bconsole\.log\(/.test(src) && !file.endsWith('cli.js')) report(file, 'console.log left in source');
