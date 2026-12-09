@@ -236,7 +236,7 @@ Any MCP client: `claude mcp add sigil -- npx -y sigil@1.0.0 mcp` (or the equival
 ## In CI
 
 ```yaml
-- uses: aijacob/sigil@v1
+- uses: aijacob/sigil@main   # pin a release tag or commit SHA once you adopt it
   with:
     command: fix --last-ci --yes --pr
     anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
