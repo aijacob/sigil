@@ -38,5 +38,6 @@ export function sampleRepo() {
 }
 
 export function cleanup(...dirs) {
-  for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  // Retries cover Windows, where a just-exited child can hold a handle for a moment.
+  for (const d of dirs) rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 }

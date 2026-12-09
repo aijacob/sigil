@@ -514,7 +514,10 @@ test('MCP server speaks JSON-RPC over stdio and never exposes approval', async (
   assert.match((await waitFor(4)).result.content[0].text, /waiting for a person to approve/);
   send({ jsonrpc: '2.0', id: 5, method: 'nope' });
   assert.equal((await waitFor(5)).error.code, -32601);
+  // Wait for the server to exit: Windows will not remove a folder a live process is using.
+  const exited = new Promise((r) => p.once('exit', r));
   p.stdin.end();
+  await exited;
   cleanup(root);
 });
 
