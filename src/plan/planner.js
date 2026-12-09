@@ -141,8 +141,8 @@ export function tasksFromText(brief) {
   }
   if (items.length >= 2) {
     return items.map((text) => {
-      const deps = [...text.matchAll(/\(after\s+([^)\s][^)]*)\)/gi)].flatMap((x) => x[1].split(/[\s,]+/).map((s) => s.replace(/^#/, '')).filter(Boolean));
-      const clean = text.replace(/\(after\s+[^)\s][^)]*\)/gi, '').trim();
+      const deps = [...text.matchAll(/\(after\s+([^)\s][^)]{0,80})\)/gi)].flatMap((x) => x[1].split(/[\s,]+/).map((s) => s.replace(/^#/, '')).filter(Boolean));
+      const clean = text.replace(/\(after\s+[^)\s][^)]{0,80}\)/gi, '').trim();
       const [title, ...rest] = clean.split(/\s*:\s+|\s+[—–-]\s+/);
       return { title: title.slice(0, 160), description: [rest.join(': '), header.join(' ')].filter(Boolean).join('\n'), deps };
     });

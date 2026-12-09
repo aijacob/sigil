@@ -116,11 +116,14 @@ function setAt(obj, pointer, value) {
   checkPointer(pointer);
   let cur = obj;
   for (let i = 0; i < pointer.length - 1; i++) {
-    const k = pointer[i];
+    const k = String(pointer[i]);
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') throw new Error(`Unsafe settings key: ${k}`);
     if (!Object.hasOwn(cur, k) || cur[k] === null || typeof cur[k] !== 'object') cur[k] = {};
     cur = cur[k];
   }
-  cur[pointer[pointer.length - 1]] = value;
+  const last = String(pointer[pointer.length - 1]);
+  if (last === '__proto__' || last === 'constructor' || last === 'prototype') throw new Error(`Unsafe settings key: ${last}`);
+  cur[last] = value;
 }
 
 function deleteAt(obj, pointer) {
