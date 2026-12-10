@@ -7,8 +7,11 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends git ca-certificates \
   && rm -rf /var/lib/apt/lists/*
 
-ARG CLAUDE_CODE_VERSION=2.1.337
-RUN npm install -g @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} && npm cache clean --force
+# Claude Code is pinned by tools/claude-code/package-lock.json (integrity hashes), installed with npm ci.
+COPY tools/claude-code/package.json tools/claude-code/package-lock.json /opt/claude-code/
+RUN npm ci --prefix /opt/claude-code --omit=dev --no-audit --no-fund \
+  && npm cache clean --force \
+  && ln -s /opt/claude-code/node_modules/.bin/claude /usr/local/bin/claude
 
 WORKDIR /opt/sigil
 COPY package.json README.md LICENSE ./

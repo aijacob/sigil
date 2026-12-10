@@ -39,7 +39,9 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
-      - run: npm install -g @anthropic-ai/claude-code
+      # Hash-pinned install: tools/claude-code/package-lock.json carries the integrity hashes.
+      - run: npm ci --prefix tools/claude-code --no-audit --no-fund
+      - run: echo "$GITHUB_WORKSPACE/tools/claude-code/node_modules/.bin" >> "$GITHUB_PATH"
       - run: claude plugin validate ./plugin && claude plugin validate .
   docker:
     runs-on: ubuntu-latest
