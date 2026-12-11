@@ -19,10 +19,10 @@ Prefer the `sigil` MCP tools when they are available:
 - `sigil_start` starts an approved run in the background. `sigil_status` shows progress and any question from a stuck agent.
 - `sigil_receipt` and `sigil_explain` show what happened and the evidence for it.
 
-Without the MCP tools, use the CLI through Bash: `npx -y sigil@1.0.0 <command>`.
+Without the MCP tools, use the CLI through Bash: `npx -y github:aijacob/sigil <command>`.
 
 ## Rules
 
 - Do not approve runs, merge results or turn off the kill switch on the person's behalf.
 - Report results from receipts, not from memory: quote the checks and review score the receipt shows.
-- If the project is not set up, suggest `npx -y sigil@1.0.0 init` and show its preview to the person first.
+- If the project is not set up, suggest `npx -y github:aijacob/sigil init` and show its preview to the person first.

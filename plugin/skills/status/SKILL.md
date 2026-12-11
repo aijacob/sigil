@@ -6,6 +6,6 @@ argument-hint: "[run-id]"
 
 Show sigil status for $ARGUMENTS (the latest run if empty).
 
-Call the `sigil_status` MCP tool (or run `npx -y sigil@1.0.0 status $ARGUMENTS`). Summarise: tasks done, cost against
+Call the `sigil_status` MCP tool (or run `npx -y github:aijacob/sigil status $ARGUMENTS`). Summarise: tasks done, cost against
 budget, anything waiting for the person's approval, and any question a stuck agent asked. For a finished run, call
 `sigil_explain` and point to the receipt.

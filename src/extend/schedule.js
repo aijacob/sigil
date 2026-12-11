@@ -7,7 +7,7 @@ import { parseCron, firedBetween } from './cron.js';
 import { getRecipe, renderRecipe } from './recipes.js';
 import { planRun, executeRun } from '../run/engine.js';
 import { audit } from '../security/audit.js';
-import { VERSION } from '../version.js';
+import { VERSION, INSTALL_SPEC } from '../version.js';
 
 /**
  * Scheduled runs. Schedules live in .sigil/schedules.json. sigil does
@@ -98,7 +98,7 @@ jobs:
       - name: Install project dependencies
         run: if [ -f package-lock.json ]; then npm ci; fi
       - name: Install Claude Code and sigil
-        run: npm install -g @anthropic-ai/claude-code sigil@${VERSION}
+        run: npm install -g @anthropic-ai/claude-code ${INSTALL_SPEC}
       - name: Run due schedules
         env:
           ANTHROPIC_API_KEY: \${{ secrets.ANTHROPIC_API_KEY }}
@@ -119,7 +119,7 @@ export function writeWorkflow(root, cronExpr) {
 /** Lines to paste into crontab or Windows Task Scheduler. */
 export function localSchedulerHelp(root) {
   return {
-    crontab: `*/15 * * * * cd "${root}" && npx -y sigil@${VERSION} schedule run-due >> .sigil/runs/schedule.log 2>&1`,
-    windows: `schtasks /Create /SC MINUTE /MO 15 /TN "sigil ${root.split(/[\\/]/).pop()}" /TR "cmd /c cd /d \\"${root}\\" && npx -y sigil@${VERSION} schedule run-due"`,
+    crontab: `*/15 * * * * cd "${root}" && npx -y ${INSTALL_SPEC} schedule run-due >> .sigil/runs/schedule.log 2>&1`,
+    windows: `schtasks /Create /SC MINUTE /MO 15 /TN "sigil ${root.split(/[\\/]/).pop()}" /TR "cmd /c cd /d \\"${root}\\" && npx -y ${INSTALL_SPEC} schedule run-due"`,
   };
 }

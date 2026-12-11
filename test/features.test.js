@@ -552,3 +552,21 @@ test('brief parsing stays linear on hostile input and keeps checkbox and depende
   assert.equal(flagged('prisma/schema.prisma'), true);
   assert.equal(flagged('src/migrateHelper.js'), false);
 });
+
+test('everything sigil writes or prints installs sigil from a source that exists', async () => {
+  const { INSTALL_SPEC } = await import('../src/version.js');
+  const { workflowYaml, localSchedulerHelp } = await import('../src/extend/schedule.js');
+  const root = sampleRepo();
+  try {
+    const plan = planInstall(root, { mcp: true, guardAll: true, statusline: true, binCommand: ['npx', '-y', INSTALL_SPEC] });
+    const text = JSON.stringify(plan.changes) + workflowYaml(root) + JSON.stringify(localSchedulerHelp(root));
+    assert.ok(text.includes(INSTALL_SPEC));
+    assert.doesNotMatch(text, /sigil@\d/, 'no reference to an npm version of sigil');
+    const mcp = plan.changes.find((c) => c.path === '.mcp.json').merge.value;
+    assert.deepEqual(mcp, { command: 'npx', args: ['-y', INSTALL_SPEC, 'mcp'] });
+    const own = planInstall(root, { mcp: true, binCommand: ['sigil'] }).changes.find((c) => c.path === '.mcp.json').merge.value;
+    assert.deepEqual(own, { command: 'sigil', args: ['mcp'] });
+  } finally {
+    cleanup(root);
+  }
+});

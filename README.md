@@ -9,7 +9,6 @@
 
 <p align="center">
   <a href="https://github.com/aijacob/sigil/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/aijacob/sigil/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://www.npmjs.com/package/sigil"><img alt="npm" src="https://img.shields.io/npm/v/sigil"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <a href="https://securityscorecards.dev/viewer/?uri=github.com/aijacob/sigil"><img alt="OpenSSF Scorecard" src="https://api.securityscorecards.dev/projects/github.com/aijacob/sigil/badge"></a>
   <img alt="zero runtime dependencies" src="https://img.shields.io/badge/runtime%20dependencies-0-brightgreen">
@@ -21,8 +20,9 @@ work was made, checked for claims the evidence contradicts, and sealed in a **re
 changes until you merge.
 
 ```bash
-npx sigil demo        # see a full run on a throwaway repo: no AI calls, no cost
-npx sigil init        # set up your repo (shows every file it will touch first)
+npx github:aijacob/sigil demo         # see a full run on a throwaway repo: no AI calls, no cost
+npm install -g github:aijacob/sigil   # install the sigil command
+sigil init                            # set up your repo (shows every file it will touch first)
 sigil run "add rate limiting to the login endpoint" --budget 3
 ```
 
@@ -87,7 +87,7 @@ flowchart LR
 <table>
   <tr>
     <td width="50%"><img src="assets/screenshots/receipt.png" alt="A task receipt: files changed, checks sigil ran, independent review, claim check and security gate"></td>
-    <td width="50%"><img src="assets/screenshots/terminal.png" alt="npx sigil demo: the ghost run, live events and the final run summary with cost against budget"></td>
+    <td width="50%"><img src="assets/screenshots/terminal.png" alt="sigil demo: the ghost run, live events and the final run summary with cost against budget"></td>
   </tr>
   <tr>
     <td><b>Receipt.</b> What changed, the checks sigil ran itself, the independent review and every claim checked against the evidence.</td>
@@ -100,7 +100,7 @@ flowchart LR
   <img src="assets/screenshots/console.png" alt="The sigil web console: spend against budget, the agent map, tasks with review scores and receipts, the timeline and the kill switch">
 </picture>
 
-<p align="center"><sub>The web console (<code>sigil console</code>): spend against budget, agent map, receipts, timeline and the kill switch. Screenshots come from <code>npx sigil demo</code>.</sub></p>
+<p align="center"><sub>The web console (<code>sigil console</code>): spend against budget, agent map, receipts, timeline and the kill switch. Screenshots come from <code>sigil demo</code>.</sub></p>
 
 ## Quick start
 
@@ -108,10 +108,10 @@ Requirements: Node.js 20+, git, and the [Claude Code](https://docs.claude.com/en
 (`npm install -g @anthropic-ai/claude-code`). Codex and local models work too (see [Providers](#providers)).
 
 ```bash
-npm install -g sigil          # or use npx sigil <command>
+npm install -g github:aijacob/sigil   # installs the sigil command from this repo
 cd your-repo
-sigil init                    # previews every change, asks before writing
-sigil doctor                  # checks setup, lists active features and token overhead
+sigil init                            # previews every change, asks before writing
+sigil doctor                          # checks setup, lists active features and token overhead
 sigil run "add a /health endpoint with tests"
 ```
 
@@ -231,7 +231,7 @@ so it cannot hide a real failure.
 You get `/sigil:run`, `/sigil:status`, `/sigil:fix`, `/sigil:perf-sweep` and the sigil MCP tools. Agents can plan
 and start runs, read status, receipts and memory. They cannot approve or merge: those stay with you.
 
-Any MCP client: `claude mcp add sigil -- npx -y sigil@1.0.0 mcp` (or the equivalent in your client).
+Any MCP client: `claude mcp add sigil -- npx -y github:aijacob/sigil mcp` (or the equivalent in your client).
 
 ## In CI
 

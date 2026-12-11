@@ -17,7 +17,7 @@ Install in Claude Code:
 /plugin install sigil --marketplace aijacob/sigil
 ```
 
-Setup: run `npx -y sigil@1.0.0 init` in your repository once. Approvals always come from you, through
+Setup: run `npx -y github:aijacob/sigil init` in your repository once. Approvals always come from you, through
 `sigil approve` or `sigil console`; agents cannot approve their own work.
 
 Full documentation: https://github.com/aijacob/sigil

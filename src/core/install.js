@@ -7,7 +7,8 @@ import { DEFAULT_CONFIG, sigilDir, configPath } from './config.js';
 import { DEFAULT_POLICY, policyPath, loadPolicy } from '../security/policy.js';
 import { scanRepo, profilePath, profileCommands } from './profile.js';
 import { buildRoster, renderAgent } from './roster.js';
-import { VERSION } from '../version.js';
+import { VERSION, INSTALL_SPEC } from '../version.js';
+import { which } from '../util/exec.js';
 import { repoRoot, worktreeBase, listBranches, removeWorktree, deleteBranch } from './git.js';
 import { audit } from '../security/audit.js';
 
@@ -71,15 +72,16 @@ export function planInstall(root, opts = {}) {
     }
   }
 
+  // Settings call the global `sigil` command when it is installed (fast, works offline), else fetch it from GitHub.
+  const bin = opts.binCommand || (which('sigil') ? ['sigil'] : ['npx', '-y', INSTALL_SPEC]);
   if (mcp) {
-    const entry = { command: 'npx', args: ['-y', `sigil@${VERSION}`, 'mcp'] };
+    const entry = { command: bin[0], args: [...bin.slice(1), 'mcp'] };
     const current = readJSON(join(root, '.mcp.json'), null);
     if (current?.mcpServers?.sigil) changes.push({ path: '.mcp.json', action: 'skip', reason: 'already has a sigil server' });
     else changes.push({ path: '.mcp.json', action: 'merge', merge: { pointer: ['mcpServers', 'sigil'], value: entry } });
   }
 
   if (guardAll || statusline) {
-    const bin = opts.binCommand || ['npx', '-y', `sigil@${VERSION}`];
     const cmd = bin.map((p) => (/\s/.test(p) ? `"${p}"` : p)).join(' ');
     if (guardAll) {
       changes.push({

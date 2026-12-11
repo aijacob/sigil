@@ -9,6 +9,6 @@
   "license": "MIT",
   "keywords": ["agents", "orchestration", "receipts", "code-review", "security", "budgets", "worktrees"],
   "mcpServers": {
-    "sigil": { "command": "npx", "args": ["-y", "sigil@1.0.0", "mcp"] }
+    "sigil": { "command": "npx", "args": ["-y", "github:aijacob/sigil", "mcp"] }
   }
 }

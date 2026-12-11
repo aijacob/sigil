@@ -12,7 +12,7 @@ inputs:
     description: Anthropic API key for Claude Code (pass a secret)
     required: true
   version:
-    description: sigil version to install from npm. Leave empty to use the copy of sigil at the Action ref you pinned.
+    description: A tag, branch or commit of aijacob/sigil to install. Leave empty to use the copy at the Action ref you pinned.
     required: false
     default: ""
   node-version:
@@ -33,7 +33,7 @@ runs:
       run: |
         npm install -g @anthropic-ai/claude-code
         if [ -n "$SIGIL_VERSION" ]; then
-          npm install -g "sigil@${SIGIL_VERSION}"
+          npm install -g "github:aijacob/sigil#${SIGIL_VERSION}"
         else
           # The Action's own checkout: same code as the ref in `uses:`, no registry needed.
           npm install -g --ignore-scripts "$ACTION_PATH"
