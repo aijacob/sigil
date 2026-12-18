@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Published on npm as `@aijacob/sigil` (npm refused the plain `sigil` name as too close to an existing package). Install with `npm install -g @aijacob/sigil` or run `npx @aijacob/sigil`; the `sigil` command is unchanged. The Claude Code plugin, MCP setup and generated schedules now install from npm instead of GitHub.
+
 ## 1.0.0
 
 First release.

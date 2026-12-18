@@ -20,8 +20,8 @@ work was made, checked for claims the evidence contradicts, and sealed in a **re
 changes until you merge.
 
 ```bash
-npx github:aijacob/sigil demo         # see a full run on a throwaway repo: no AI calls, no cost
-npm install -g github:aijacob/sigil   # install the sigil command
+npx @aijacob/sigil demo               # see a full run on a throwaway repo: no AI calls, no cost
+npm install -g @aijacob/sigil        # install the sigil command
 sigil init                            # set up your repo (shows every file it will touch first)
 sigil run "add rate limiting to the login endpoint" --budget 3
 ```
@@ -108,7 +108,7 @@ Requirements: Node.js 20+, git, and the [Claude Code](https://docs.claude.com/en
 (`npm install -g @anthropic-ai/claude-code`). Codex and local models work too (see [Providers](#providers)).
 
 ```bash
-npm install -g github:aijacob/sigil   # installs the sigil command from this repo
+npm install -g @aijacob/sigil        # installs the sigil command from npm
 cd your-repo
 sigil init                            # previews every change, asks before writing
 sigil doctor                          # checks setup, lists active features and token overhead
@@ -231,7 +231,7 @@ so it cannot hide a real failure.
 You get `/sigil:run`, `/sigil:status`, `/sigil:fix`, `/sigil:perf-sweep` and the sigil MCP tools. Agents can plan
 and start runs, read status, receipts and memory. They cannot approve or merge: those stay with you.
 
-Any MCP client: `claude mcp add sigil -- npx -y github:aijacob/sigil mcp` (or the equivalent in your client).
+Any MCP client: `claude mcp add sigil -- npx -y @aijacob/sigil mcp` (or the equivalent in your client).
 
 ## In CI
 
