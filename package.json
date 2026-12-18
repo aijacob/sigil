@@ -1,5 +1,5 @@
 {
-  "name": "sigil",
+  "name": "@aijacob/sigil",
   "version": "1.0.0",
   "description": "Agent teams for Claude Code that prove their work. Parallel agents that plan, build, test and review, with receipts, hard budgets, full replay and security on by default.",
   "type": "module",
